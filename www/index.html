@@ -2,14 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>СКЛАД - Телефоны</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="СКЛАД">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f0f12">
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
@@ -63,16 +57,7 @@
   @keyframes scanMove{from{top:32%}to{top:58%}}
   .scan-hint{position:absolute;left:0;right:0;bottom:28px;text-align:center;color:#fff;font-size:14px;z-index:3;text-shadow:0 1px 6px #000;pointer-events:none;padding:0 16px}
   .scan-status{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#22c55e;padding:6px 12px;border-radius:20px;font-size:12px;z-index:4;white-space:nowrap}
-
-  .mobile-nav{display:none}
-  @media(max-width:760px){
-    .mobile-nav{position:fixed;z-index:10000;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:rgba(15,15,18,.98);border-top:1px solid #2a2a3d;backdrop-filter:blur(12px)}
-    .mnav{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:9px;background:transparent;color:#9ca3af;font-size:10px;font-weight:700;white-space:nowrap}
-    .mnav.active{color:#ff6b00;background:rgba(255,107,0,.10)}
-    .mnav-icon{font-size:19px;line-height:1.2}
-    .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-  }
-  @media(max-width:760px){.sidebar{display:none}.stats{grid-template-columns:1fr 1fr}.main{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#scannerTop{padding-top:max(14px,env(safe-area-inset-top))}.scan-hint{padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+  @media(max-width:760px){.sidebar{display:none}.stats{grid-template-columns:1fr 1fr}.main{padding:12px}}
 </style>
 </head>
 <body>
@@ -81,25 +66,16 @@
   <input id="loginEmail" type="email" placeholder="Эл. почта">
   <input id="loginPass" type="password" placeholder="Пароль">
   <button class="btn btn-orange" onclick="doLogin()">Войти</button>
-  <button class="link" onclick="showForgot()">Забыл пароль? Прислать код на почту</button>
   <button class="link" onclick="showRegister()">Нет аккаунта? Создать</button>
   <p class="err" id="loginError"></p></div>
 </div>
 <div id="regBox" class="login-wrap" style="display:none">
   <div class="card"><h2 style="text-align:center">📝 Создать <span style="color:#ff6b00">аккаунт</span></h2>
   <input id="regEmail" type="email" placeholder="Эл. почта">
-  <input id="regPhone" placeholder="Телефон">
   <input id="regPass" type="password" placeholder="Пароль (мин. 6 символов)">
   <button class="btn btn-orange" onclick="doRegister()">Создать аккаунт</button>
   <button class="link" onclick="showLogin()">Уже есть? Войти</button>
   <p class="err" id="regError"></p></div>
-</div>
-<div id="forgotBox" class="login-wrap" style="display:none">
-  <div class="card"><h2 style="text-align:center">🔑 Восстановить пароль</h2>
-  <input id="fEmail" type="email" placeholder="Твоя эл. почта">
-  <button class="btn btn-orange" onclick="doForgot()">Отправить код на почту</button>
-  <button class="link" onclick="showLogin()">Назад ко входу</button>
-  <p class="err" id="forgotError"></p><p class="small" id="forgotOk" style="color:#22c55e"></p></div>
 </div>
 
 <div id="appBox" style="display:none;flex:1;display:flex">
@@ -111,12 +87,6 @@
   <button class="nav" onclick="doLogout()">🚪 Выйти</button>
   <div class="side-email" id="sideEmail"></div>
 </div>
-<nav class="mobile-nav" aria-label="Основная навигация">
-  <button class="mnav active" id="mnav-all" onclick="setPage('all')"><span class="mnav-icon">📦</span><span>Товары</span></button>
-  <button class="mnav" id="mnav-sold" onclick="setPage('sold')"><span class="mnav-icon">✅</span><span>Продано</span></button>
-  <button class="mnav" id="mnav-history" onclick="setPage('history')"><span class="mnav-icon">🕘</span><span>История</span></button>
-  <button class="mnav" onclick="doLogout()"><span class="mnav-icon">🚪</span><span>Выйти</span></button>
-</nav>
 <div class="main">
   <div class="topbar"><span>📦 Inventory — <b>Телефоны</b></span><small id="userInfo"></small></div>
   <h2 id="pageTitle">Товары</h2>
@@ -133,13 +103,12 @@
     <input id="model" placeholder="Модель — напр. iPhone 15 Pro">
     <div class="row"><select id="memory"><option>64 ГБ</option><option>128 ГБ</option><option>256 ГБ</option><option>512 ГБ</option><option>1 ТБ</option></select><input id="color" placeholder="Цвет"></div>
     <div class="row"><input id="price" type="number" placeholder="Цена продажи (сом)"><input id="buy" type="number" placeholder="Закупка (сом)"></div>
-    <input id="imei1" placeholder="IMEI 1 — нажми сюда и сканируй аппаратом" inputmode="numeric" autocomplete="off">
-    <input id="imei2" placeholder="IMEI 2 — нажми сюда и сканируй аппаратом" inputmode="numeric" autocomplete="off">
+    <input id="imei1" placeholder="IMEI 1 — нажми сюда и сканируй" inputmode="numeric" autocomplete="off">
+    <input id="imei2" placeholder="IMEI 2 — нажми сюда и сканируй" inputmode="numeric" autocomplete="off">
     <div class="row">
       <button class="btn btn-pink" onclick="startScan('imei1')">📷 Сканер IMEI 1</button>
       <button class="btn btn-cyan" onclick="startScan('imei2')">📷 Сканер IMEI 2</button>
     </div>
-    <p class="small">На телефоне — кнопка открывает камеру на весь экран. На ПК — нажми в поле и сканируй пистолетом.</p>
     <label class="check"><input type="checkbox" id="alreadySold"> Этот телефон уже продан — добавить сразу в «Продано»</label>
     <button class="btn btn-orange" onclick="addPhone()">+ Добавить в склад</button>
   </div>
@@ -168,75 +137,58 @@
     <div class="scan-line"></div>
     <div class="scan-status" id="scanStatus">● Ищу штрих-код...</div>
   </div>
-  <div class="scan-hint">Держи 20-25 см, штрих-код по центру. Вспышку на чёрной коробке лучше ВЫКЛЮЧИТЬ.<br>Закрой пальцем соседние штрих-коды, оставь только нужный IMEI.</div>
+  <div class="scan-hint">Держи 20-25 см, штрих-код по центру. Вспышку на чёрной коробке лучше ВЫКЛЮЧИТЬ.</div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyBcTKCNQ4mg7Je-jKTgMn07U3PqZmMAtW4",
-  authDomain: "sklad-telefony.firebaseapp.com",
-  projectId: "sklad-telefony",
-  storageBucket: "sklad-telefony.firebasestorage.app",
-  messagingSenderId: "731093218872",
-  appId: "1:731093218872:web:bc7e57c4ecff83dc8698cd",
-  measurementId: "G-EB4PWNJ0WR"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-window.showLogin = () => { hideAll(); document.getElementById('loginBox').style.display='block'; }
-window.showRegister = () => { hideAll(); document.getElementById('regBox').style.display='block'; }
-window.showForgot = () => { hideAll(); document.getElementById('forgotBox').style.display='block'; }
-function hideAll(){ ['loginBox','regBox','forgotBox'].forEach(id=>document.getElementById(id).style.display='none'); document.getElementById('appBox').style.display='none'; }
-window.doRegister = async () => {
-  const email = document.getElementById('regEmail').value.trim();
-  const pass = document.getElementById('regPass').value;
-  try { await createUserWithEmailAndPassword(auth, email, pass); alert('Аккаунт создан!'); }
-  catch(e){ document.getElementById('regError').textContent = 'Ошибка: '+e.message; }
-};
-window.doLogin = async () => {
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPass').value;
-  try { await signInWithEmailAndPassword(auth, email, pass); }
-  catch(e){ document.getElementById('loginError').textContent = 'Неверная почта или пароль!'; }
-};
-window.doForgot = async () => {
-  const email = document.getElementById('fEmail').value.trim();
-  try { await sendPasswordResetEmail(auth, email); document.getElementById('forgotOk').textContent = 'Код отправлен на '+email; }
-  catch(e){ document.getElementById('forgotError').textContent = 'Ошибка: '+e.message; }
-};
-window.doLogout = async () => { await signOut(auth); location.reload(); };
-let items=[]; let filter='all'; let page='all'; let unsub=null;
-window.setPage = (p) => {
+<script>
+// === ВЕРСИЯ ДЛЯ IPA - БЕЗ FIREBASE, НА localStorage ===
+let items = [];
+try{ items = JSON.parse(localStorage.getItem('sklad_phones')||'[]'); }catch(e){ items=[]; }
+let filter='all'; let page='all';
+let currentUser = localStorage.getItem('sklad_user')||'';
+function save(){ localStorage.setItem('sklad_phones', JSON.stringify(items)); }
+function hideAll(){ ['loginBox','regBox'].forEach(id=>{ document.getElementById(id).style.display='none'; }); document.getElementById('appBox').style.display='none'; }
+function showLogin(){ hideAll(); document.getElementById('loginBox').style.display='block'; }
+function showRegister(){ hideAll(); document.getElementById('regBox').style.display='block'; }
+function doRegister(){
+  var email=document.getElementById('regEmail').value.trim();
+  var pass=document.getElementById('regPass').value;
+  if(!email || pass.length<4){ document.getElementById('regError').textContent='Введи почту и пароль от 4 символов'; return; }
+  localStorage.setItem('sklad_user', email);
+  localStorage.setItem('sklad_pass_'+email, pass);
+  currentUser=email; enterApp();
+}
+function doLogin(){
+  var email=document.getElementById('loginEmail').value.trim();
+  var pass=document.getElementById('loginPass').value;
+  var saved=localStorage.getItem('sklad_pass_'+email);
+  if(saved && saved!==pass){ document.getElementById('loginError').textContent='Неверный пароль!'; return; }
+  if(!email){ document.getElementById('loginError').textContent='Введи почту'; return; }
+  localStorage.setItem('sklad_user', email);
+  currentUser=email; enterApp();
+}
+function doLogout(){ localStorage.removeItem('sklad_user'); currentUser=''; showLogin(); }
+function enterApp(){
+  hideAll();
+  document.getElementById('appBox').style.display='flex';
+  document.getElementById('userInfo').textContent='Вы вошли как: '+currentUser;
+  document.getElementById('sideEmail').textContent=currentUser;
+  render();
+}
+function setPage(p){
   page=p; filter = p==='sold' ? 'sold' : p==='history' ? 'sold' : 'all';
   document.getElementById('pageTitle').textContent = p==='all' ? 'Товары' : p==='sold' ? 'Продано' : 'История';
   document.getElementById('addCard').style.display = p==='all' ? 'block' : 'none';
-  ['nav-all','nav-sold','nav-history','mnav-all','mnav-sold','mnav-history'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active')});
-  const selected = p==='all'?'all':p==='sold'?'sold':'history';
-  document.getElementById('nav-'+selected).classList.add('active');
-  const mobileSelected=document.getElementById('mnav-'+selected);
-  if(mobileSelected)mobileSelected.classList.add('active');
+  ['nav-all','nav-sold','nav-history'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(p==='all'?'nav-all':p==='sold'?'nav-sold':'nav-history').classList.add('active');
   render();
-};
-onAuthStateChanged(auth, (user) => {
-  if(user){
-    hideAll();
-    document.getElementById('appBox').style.display='flex';
-    document.getElementById('userInfo').textContent='Вы вошли как: '+user.email;
-    document.getElementById('sideEmail').textContent=user.email;
-    if(unsub) unsub();
-    const q = query(collection(db, "phones"), orderBy("createdAt","desc"));
-    unsub = onSnapshot(q, (snap)=>{ items = snap.docs.map(d=>({id:d.id, ...d.data()})); render(); });
-  } else { document.getElementById('appBox').style.display='none'; showLogin(); }
-});
-let codeReader=null; let scanTarget='imei1'; let torchOn=false; let videoTrack=null;
-function beep(){
-  try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; g.gain.value=0.2; o.start(); setTimeout(()=>{o.stop(); ctx.close();},120); }catch(e){}
 }
-window.startScan = async (target) => {
+// === СКАНЕР ===
+var codeReader=null; var scanTarget='imei1'; var torchOn=false; var videoTrack=null;
+function beep(){
+  try{ var ctx=new (window.AudioContext||window.webkitAudioContext)(); var o=ctx.createOscillator(); var g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; g.gain.value=0.2; o.start(); setTimeout(function(){o.stop(); ctx.close();},120); }catch(e){}
+}
+async function startScan(target){
   scanTarget=target; torchOn=false;
   document.getElementById('flashBtn').textContent='🔦 Вспышка';
   document.getElementById('flashBtn').classList.remove('on');
@@ -245,42 +197,41 @@ window.startScan = async (target) => {
   document.body.style.overflow='hidden';
   document.getElementById('scanStatus').textContent='● Ищу штрих-код... Держи ровно';
   try{
+    if(typeof ZXing==='undefined'){ alert('Нет интернета для сканера, введи IMEI руками'); stopScan(); return; }
     codeReader = new ZXing.BrowserMultiFormatReader();
-    const devices = await codeReader.listVideoInputDevices();
-    let deviceId = devices.length ? devices[devices.length-1].deviceId : undefined;
-    const back = devices.find(d=>/back|rear|environment/i.test(d.label));
+    var devices = await codeReader.listVideoInputDevices();
+    var deviceId = devices.length ? devices[devices.length-1].deviceId : undefined;
+    var back = devices.find(function(d){ return /back|rear|environment/i.test(d.label); });
     if(back) deviceId = back.deviceId;
-    await codeReader.decodeFromVideoDevice(deviceId, 'nativeVideo', (result, err)=>{
+    await codeReader.decodeFromVideoDevice(deviceId, 'nativeVideo', function(result, err){
       if(result){
-        const clean = (result.getText()||'').replace(/\D/g,'');
+        var clean = (result.getText()||'').replace(/\D/g,'');
         if(clean.length>=10){
           document.getElementById(scanTarget).value=clean;
           if(navigator.vibrate) navigator.vibrate(120);
           beep();
           document.getElementById('scanStatus').textContent='✅ Найдено: '+clean;
-          setTimeout(()=>{ stopScan(); if(scanTarget==='imei1'){ setTimeout(()=>{ if(confirm('IMEI 1: '+clean+'\nСканировать IMEI 2?')) startScan('imei2'); },200); } },250);
+          setTimeout(function(){ stopScan(); if(scanTarget==='imei1'){ setTimeout(function(){ if(confirm('IMEI 1: '+clean+'\nСканировать IMEI 2?')) startScan('imei2'); },200); } },250);
         }
       }
     });
     document.getElementById('nativeVideo').style.display='block';
-    setTimeout(()=>{ try{ const v=document.getElementById('nativeVideo'); if(v.srcObject) videoTrack=v.srcObject.getVideoTracks()[0]; }catch(e){} },500);
+    setTimeout(function(){ try{ var v=document.getElementById('nativeVideo'); if(v.srcObject) videoTrack=v.srcObject.getVideoTracks()[0]; }catch(e){} },500);
   }catch(e){ alert('Не удалось открыть камеру: '+e.message); stopScan(); }
-};
-window.toggleTorch = async () => {
-  if(!videoTrack){
-    try{ const v=document.getElementById('nativeVideo'); if(v && v.srcObject) videoTrack=v.srcObject.getVideoTracks()[0]; }catch(e){}
-  }
+}
+async function toggleTorch(){
+  if(!videoTrack){ try{ var v=document.getElementById('nativeVideo'); if(v && v.srcObject) videoTrack=v.srcObject.getVideoTracks()[0]; }catch(e){} }
   if(!videoTrack){ alert('Вспышка не поддерживается'); return; }
   try{
-    const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
+    var caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
     if(!caps.torch){ alert('Вспышка не поддерживается на этом телефоне'); return; }
     torchOn = !torchOn;
     await videoTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
     document.getElementById('flashBtn').textContent = torchOn ? '🔦 Вспышка ВКЛ' : '🔦 Вспышка';
     document.getElementById('flashBtn').classList.toggle('on', torchOn);
   }catch(e){ alert('Вспышка: '+e.message); }
-};
-window.stopScan = async () => {
+}
+async function stopScan(){
   torchOn=false; videoTrack=null;
   document.getElementById('flashBtn').textContent='🔦 Вспышка';
   document.getElementById('flashBtn').classList.remove('on');
@@ -288,62 +239,62 @@ window.stopScan = async () => {
   document.body.style.overflow='';
   document.getElementById('nativeVideo').style.display='none';
   if(codeReader){ try{ codeReader.reset(); }catch(e){} codeReader=null; }
-};
-document.getElementById('imei1').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('imei2').focus(); } });
-document.getElementById('imei2').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('price').focus(); } });
-document.addEventListener('keydown', (e)=>{
-  if(e.key.length===1 && !e.ctrlKey && !e.metaKey){
-    const active = document.activeElement;
-    const isInput = active && (active.tagName==='INPUT' || active.tagName==='SELECT');
-    if(!isInput && document.getElementById('appBox').style.display!=='none'){
-      if(!document.getElementById('scannerOverlay').classList.contains('open')) document.getElementById('imei1').focus();
-    }
-  }
-});
-window.addPhone = async () => {
-  const model=document.getElementById('model').value.trim();
-  const memory=document.getElementById('memory').value;
-  const color=document.getElementById('color').value.trim();
-  const price=Number(document.getElementById('price').value||0);
-  const buy=Number(document.getElementById('buy').value||0);
-  const imei1=document.getElementById('imei1').value.trim();
-  const imei2=document.getElementById('imei2').value.trim();
-  const sold=document.getElementById('alreadySold').checked;
-  if(!model) return alert('Введи модель!');
-  if(!imei1) return alert('Введи IMEI 1 или отсканируй!');
-  if(items.find(x=>x.imei1===imei1)) return alert('Такой IMEI 1 уже есть!');
-  try{
-    await setDoc(doc(db,"phones",imei1), {model,memory,color,price,buy,imei:imei1,imei1,imei2,sold,date:new Date().toLocaleDateString(), createdAt: Date.now()});
-    ['model','color','price','buy','imei1','imei2'].forEach(id=>document.getElementById(id).value='');
-    document.getElementById('alreadySold').checked=false;
-  }catch(e){ alert('Ошибка: '+e.message); }
-};
-window.toggleSold = async (id, sold) => { await updateDoc(doc(db,"phones",id), {sold: !sold}); };
-window.del = async (id) => { if(confirm('Удалить?')){ await deleteDoc(doc(db,"phones",id)); } };
-window.render = () => {
-  const q=document.getElementById('search').value.toLowerCase();
-  const all = items;
-  const soldItems = all.filter(x=>x.sold);
-  const stockItems = all.filter(x=>!x.sold);
-  const buySum = all.reduce((s,x)=>s+(Number(x.buy)||0),0);
-  const sellSum = soldItems.reduce((s,x)=>s+(Number(x.price)||0),0);
-  const profit = sellSum - soldItems.reduce((s,x)=>s+(Number(x.buy)||0),0);
-  document.getElementById('stBuyCount').textContent = all.length+' шт';
-  document.getElementById('stSoldCount').textContent = soldItems.length+' шт';
-  document.getElementById('stStock').textContent = stockItems.length+' шт';
-  document.getElementById('stBuySum').textContent = buySum+' сом';
-  document.getElementById('stSellSum').textContent = sellSum+' сом';
-  document.getElementById('stProfit').textContent = profit+' сом';
-  document.getElementById('list').innerHTML = all.map((it)=>{
-    if(filter==='stock'&&it.sold) return '';
-    if(filter==='sold'&&!it.sold) return '';
-    const hay = (it.model+' '+(it.imei1||'')+' '+(it.imei2||'')).toLowerCase();
-    if(q && !hay.includes(q)) return '';
-    const prof = (Number(it.price)||0)-(Number(it.buy)||0);
-    return `<div class="item ${it.sold?'sold':''}"><b>${it.model} ${it.memory||''} ${it.color||''}</b><br><small>IMEI 1: ${it.imei1||it.imei||''} ${it.imei2?'<br>IMEI 2: '+it.imei2:''} • ${it.date||''}</small><br>Цена: <b style="color:#ff6b00">${it.price||'-'} сом</b> • Закупка: ${it.buy||'-'} сом • Прибыль: <b style="color:#22c55e">${prof} сом</b> ${it.sold?'<br><b style="color:#22c55e">✅ ПРОДАН</b>':''}<div class="btns"><button class="${it.sold?'btn-grey':'btn-green'}" onclick="toggleSold('${it.id}',${it.sold})">${it.sold?'↩ Вернуть':'✔ Продать'}</button><button class="btn-red" onclick="del('${it.id}')">Удалить</button></div></div>`;
-  }).join('')||'<p style="text-align:center;color:#9ca3af">Пока пусто</p>';
-};
-// Native Capacitor build: service workers are not needed; app assets are bundled locally.
+}
+document.getElementById('imei1').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('imei2').focus(); } });
+document.getElementById('imei2').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('price').focus(); } });
+function addPhone(){
+  var model=document.getElementById('model').value.trim();
+  var memory=document.getElementById('memory').value;
+  var color=document.getElementById('color').value.trim();
+  var price=Number(document.getElementById('price').value||0);
+  var buy=Number(document.getElementById('buy').value||0);
+  var imei1=document.getElementById('imei1').value.trim();
+  var imei2=document.getElementById('imei2').value.trim();
+  var sold=document.getElementById('alreadySold').checked;
+  if(!model){ alert('Введи модель!'); return; }
+  if(!imei1){ alert('Введи IMEI 1 или отсканируй!'); return; }
+  if(items.find(function(x){ return x.imei1===imei1; })){ alert('Такой IMEI 1 уже есть!'); return; }
+  items.unshift({id:imei1, model:model, memory:memory, color:color, price:price, buy:buy, imei:imei1, imei1:imei1, imei2:imei2, sold:sold, date:new Date().toLocaleDateString(), createdAt: Date.now()});
+  save();
+  ['model','color','price','buy','imei1','imei2'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('alreadySold').checked=false;
+  alert('Добавлено: '+model);
+  render();
+}
+function toggleSold(id, sold){
+  var it=items.find(function(x){ return x.id===id; });
+  if(it){ it.sold=!sold; save(); render(); }
+}
+function del(id){
+  if(confirm('Удалить?')){ items=items.filter(function(x){ return x.id!==id; }); save(); render(); }
+}
+function render(){
+  var q=document.getElementById('search').value.toLowerCase();
+  var all=items;
+  var soldItems=all.filter(function(x){ return x.sold; });
+  var stockItems=all.filter(function(x){ return !x.sold; });
+  var buySum=all.reduce(function(s,x){ return s+(Number(x.buy)||0); },0);
+  var sellSum=soldItems.reduce(function(s,x){ return s+(Number(x.price)||0); },0);
+  var profit=sellSum - soldItems.reduce(function(s,x){ return s+(Number(x.buy)||0); },0);
+  document.getElementById('stBuyCount').textContent=all.length+' шт';
+  document.getElementById('stSoldCount').textContent=soldItems.length+' шт';
+  document.getElementById('stStock').textContent=stockItems.length+' шт';
+  document.getElementById('stBuySum').textContent=buySum+' сом';
+  document.getElementById('stSellSum').textContent=sellSum+' сом';
+  document.getElementById('stProfit').textContent=profit+' сом';
+  var html='';
+  all.forEach(function(it){
+    if(filter==='stock'&&it.sold) return;
+    if(filter==='sold'&&!it.sold) return;
+    var hay=(it.model+' '+(it.imei1||'')+' '+(it.imei2||'')).toLowerCase();
+    if(q && hay.indexOf(q)===-1) return;
+    var prof=(Number(it.price)||0)-(Number(it.buy)||0);
+    html+='<div class="item '+(it.sold?'sold':'')+'"><b>'+it.model+' '+(it.memory||'')+' '+(it.color||'')+'</b><br><small>IMEI 1: '+(it.imei1||it.imei||'')+(it.imei2?'<br>IMEI 2: '+it.imei2:'')+' • '+(it.date||'')+'</small><br>Цена: <b style="color:#ff6b00">'+(it.price||'-')+' сом</b> • Закупка: '+(it.buy||'-')+' сом • Прибыль: <b style="color:#22c55e">'+prof+' сом</b> '+(it.sold?'<br><b style="color:#22c55e">✅ ПРОДАН</b>':'')+'<div class="btns"><button class="'+(it.sold?'btn-grey':'btn-green')+'" onclick="toggleSold(\''+it.id+'\','+it.sold+')">'+(it.sold?'↩ Вернуть':'✔ Продать')+'</button><button class="btn-red" onclick="del(\''+it.id+'\')">Удалить</button></div></div>';
+  });
+  document.getElementById('list').innerHTML=html||'<p style="text-align:center;color:#9ca3af">Пока пусто</p>';
+}
+// Старт
+if(currentUser){ enterApp(); } else { showLogin(); }
 </script>
 </body>
 </html>
