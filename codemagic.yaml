@@ -31,7 +31,7 @@ workflows:
               {
                 "filename": "AppIcon.png",
                 "idiom": "universal",
-                "platform": "ios",
+                "platform": "ios",  
                 "size": "1024x1024"
               }
             ],
@@ -45,7 +45,7 @@ workflows:
         script: |
           set -e
           xcodebuild \
-            -workspace ios/App/App.xcworkspace \
+            -project ios/App/App.xcodeproj
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
