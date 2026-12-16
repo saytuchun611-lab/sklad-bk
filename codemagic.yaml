@@ -1,0 +1,67 @@
+workflows:
+  sklad-ios-unsigned:
+    name: SKLAD iOS - unsigned IPA for Windows sideloading
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install Capacitor packages
+        script: npm install
+      - name: Generate iOS project
+        script: npx cap add ios
+      - name: Copy web app into native project
+        script: npx cap sync ios
+      - name: Add camera permission and app icon
+        script: |
+          set -e
+          PLIST="ios/App/App/Info.plist"
+          if /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$PLIST" >/dev/null 2>&1; then
+            /usr/libexec/PlistBuddy -c 'Set :NSCameraUsageDescription СКЛАД использует камеру для сканирования IMEI.' "$PLIST"
+          else
+            /usr/libexec/PlistBuddy -c 'Add :NSCameraUsageDescription string СКЛАД использует камеру для сканирования IMEI.' "$PLIST"
+          fi
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          cp assets/AppIcon.png "$ICON_DIR/AppIcon.png"
+          cat > "$ICON_DIR/Contents.json" <<'JSON'
+          {
+            "images": [
+              {
+                "filename": "AppIcon.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          JSON
+      - name: Build unsigned iOS archive
+        script: |
+          set -e
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/build/Sklad.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            archive
+      - name: Package unsigned IPA
+        script: |
+          set -e
+          mkdir -p "$CM_BUILD_DIR/build/Payload"
+          cp -R "$CM_BUILD_DIR/build/Sklad.xcarchive/Products/Applications/App.app" "$CM_BUILD_DIR/build/Payload/"
+          cd "$CM_BUILD_DIR/build"
+          /usr/bin/zip -qry Sklad-unsigned.ipa Payload
+    artifacts:
+      - build/Sklad-unsigned.ipa
+      - /tmp/xcodebuild_logs/**/*.log

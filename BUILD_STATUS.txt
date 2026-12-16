@@ -1,0 +1,7 @@
+BUILD STATUS
+============
+Prepared: Capacitor iOS wrapper source + Codemagic cloud build workflow.
+Not yet built: signed/installable IPA.
+Reason: iOS compilation requires macOS/Xcode, and installation on a physical iPhone requires Apple code signing. This environment has no Xcode or Apple signing account.
+Expected build artifact from Codemagic: build/Sklad-unsigned.ipa
+Then sign/install on Windows with Sideloadly and the owner's Apple ID.
