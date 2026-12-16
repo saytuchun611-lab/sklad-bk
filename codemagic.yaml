@@ -31,7 +31,7 @@ workflows:
               {
                 "filename": "AppIcon.png",
                 "idiom": "universal",
-                "platform": "ios",  
+                "platform": "ios",
                 "size": "1024x1024"
               }
             ],
@@ -45,15 +45,19 @@ workflows:
         script: |
           set -e
           xcodebuild \
-            -project ios/App/App.xcodeproj
+            -project ios/App/App.xcodeproj \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -archivePath "$CM_BUILD_DIR/build/Sklad.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY='' \
+            CODE_SIGNING_ALLOWED=NO \
             archive
       - name: Package unsigned IPA
         script: |
